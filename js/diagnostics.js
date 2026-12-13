@@ -52,7 +52,7 @@ window.DiagnosticsEngine = {
         cause: relay502
           ? 'المصدر الأصلي لهذه القناة (Wiz) يعمل بـ HTTP فقط ويحجب السيرفر الوسيط (?web_relay=1)، لذلك لا يمكن تمريرها عبر صفحة HTTPS.'
           : 'سيرفر القنوات يُعيد تحويل هذه القناة إلى مصدر HTTP بدون شهادة SSL، لذلك يمنع متصفح الويب تشغيلها عبر صفحة HTTPS (Mixed Content).',
-        action: '1) لتشغيل قنوات beIN Sports وأفلام Wiz مباشرة في المتصفح: افتح المشغل عبر رابط HTTP (http://play.nbox.ly) بالسيرفر http://iptv.nbox.ly.\n2) أو على وضع HTTPS الحالي اختر الباقات السحابية (MBC HD / ليبيا / أطفال وكرتون / الأخبار / TopCinema / QFilm).'
+        action: '1) لتشغيل قنوات beIN Sports وأفلام Wiz مباشرة في المتصفح: افتح المشغل عبر رابط HTTP (http://tv.nbox.ly) بالسيرفر http://iptv.nbox.ly.\n2) أو على وضع HTTPS الحالي اختر الباقات السحابية (MBC HD / ليبيا / أطفال وكرتون / الأخبار / TopCinema / QFilm).'
       };
     }
 
@@ -83,7 +83,7 @@ window.DiagnosticsEngine = {
           code: 'WIZ_HTTP_LIVE_BLOCKED',
           title: 'قناة من مصدر HTTP محجوبة في متصفح HTTPS',
           cause: 'مصدر القناة يبث عبر HTTP بدون شهادة SSL، بينما يحظر المتصفح تشغيل HTTP داخل صفحة HTTPS.',
-          action: 'لتشغيل جميع القنوات بما فيها الرياضية افتح المشغل عبر رابط HTTP (http://play.nbox.ly) بالسيرفر http://iptv.nbox.ly، أو استخدم الباقات السحابية.'
+          action: 'لتشغيل جميع القنوات بما فيها الرياضية افتح المشغل عبر رابط HTTP (http://tv.nbox.ly) بالسيرفر http://iptv.nbox.ly، أو استخدم الباقات السحابية.'
         };
       }
       return {
