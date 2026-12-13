@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="description" content="NBox IPTV Pro — مشغل بث مباشر وأفلام ومسلسلات فائق السرعة لشاشات Samsung وLG وجميع الأجهزة.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NBox IPTV">
+  <title>NBox IPTV Pro v4.2 — Smart TV</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/ui_shield.js"></script>
+</head>
+<body>
+  <!-- Native-Feel App Launch Splash -->
+  <div id="app-splash" class="app-splash">
+    <img src="icons/icon-192.png" class="splash-logo" alt="NBox IPTV Pro">
+    <div class="splash-title">NBox IPTV Pro</div>
+    <div class="splash-sub">جاري تشغيل التطبيق...</div>
+    <div class="spinner-ring" style="width:38px;height:38px;border-width:4px;margin-top:12px;"></div>
+  </div>
+
+  <div class="app-container">
+
+    <!-- Top Smart TV & PWA Install Bar -->
+    <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;">
+      <span id="pwa-banner-title">📲 ثبّت NBox IPTV Pro كتطبيق رسمي على شاشتك للوصول السريع والأداء الكامل</span>
+      <div class="pwa-banner-actions">
+        <button id="pwa-btn-install" class="nav-item btn-pwa-install" onclick="PWAManager.triggerInstall()">⬇️ تثبيت التطبيق</button>
+        <button id="pwa-btn-fullscreen" class="nav-item btn-header" onclick="PWAManager.toggleFullscreen()">⛶ ملء الشاشة</button>
+        <button class="nav-item btn-header" onclick="PWAManager.hideInstallBanner()" title="إخفاء">✕</button>
+      </div>
+    </div>
+
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <img class="brand-logo" src="icons/icon-192.png" alt="NBox IPTV Logo">
+        <div>
+          <span class="brand-title">NBox IPTV Pro</span>
+          <span id="brand-platform-badge" class="brand-badge">Smart TV PWA</span>
+        </div>
+      </div>
+
+      <div class="header-status-section">
+        <div class="account-pill">
+          <div class="status-dot"></div>
+          <span id="account-username">غير مسجل</span>
+          <span style="color: var(--text-dim);">|</span>
+          <span id="account-expiry" style="color: var(--cyan-neon);">صالح حتى: --/--/----</span>
+        </div>
+
+        <div id="header-clock" class="header-clock">--:--</div>
+      </div>
+
+      <div class="header-actions">
+        <button class="nav-item btn-header btn-install-chip" onclick="PWAManager.triggerInstall()">
+          <span>📲</span> تثبيت
+        </button>
+        <button class="nav-item btn-header" onclick="PWAManager.toggleFullscreen()">
+          <span>⛶</span> ملء الشاشة
+        </button>
+        <button class="nav-item btn-header btn-diag-chip" onclick="App.navigateTo('diagnostics')">
+          <span>🩺</span> كشف الأخطاء
+        </button>
+        <button class="nav-item btn-header" onclick="App.refreshData()">
+          <span>🔄</span> تحديث
+        </button>
+        <button class="nav-item btn-header" onclick="App.openModal('modal-login')">
+          <span>👤</span> الحساب
+        </button>
+        <button id="btn-header-logout" class="nav-item btn-header btn-logout-chip" style="display: none;" onclick="App.openLogoutConfirm()">
+          <span>🔓</span> تسجيل خروج
+        </button>
+        <button class="nav-item btn-header" onclick="App.openModal('modal-exit')">
+          <span>🚪</span> خروج
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Screen: Home Dashboard -->
+    <main id="screen-dashboard" class="screen active">
+      <div class="dashboard-grid">
+        <!-- Live TV Card -->
+        <div class="nav-item hero-card live-tv" tabindex="0" onclick="App.navigateTo('livetv')">
+          <div>
+            <div class="hero-card-icon">📺</div>
+            <div class="hero-card-title">بث مباشر</div>
+            <div class="hero-card-desc">مشاهدة جميع القنوات التلفزيونية والرياضية بجودة عالية بدون تقطيع</div>
+          </div>
+          <div>
+            <span id="dash-live-count" class="hero-card-count">جاري التحميل...</span>
+          </div>
+        </div>
+
+        <!-- Movies / VOD Card -->
+        <div class="nav-item hero-card movies" tabindex="0" onclick="App.navigateTo('movies')">
+          <div>
+            <div class="hero-card-icon">🎬</div>
+            <div class="hero-card-title">أفلام</div>
+            <div class="hero-card-desc">مكتبة شاملة من أحدث الأفلام والسينما العالمية بدقة 4K</div>
+          </div>
+          <div>
+            <span id="dash-vod-count" class="hero-card-count">جاري التحميل...</span>
+          </div>
+        </div>
+
+        <!-- Series Card -->
+        <div class="nav-item hero-card series" tabindex="0" onclick="App.navigateTo('series')">
+          <div>
+            <div class="hero-card-icon">🍿</div>
+            <div class="hero-card-title">مسلسلات</div>
+            <div class="hero-card-desc">مواسم وحلقات مسلسلاتك المفضلة بترتيب ذكي وسريع</div>
+          </div>
+          <div>
+            <span id="dash-series-count" class="hero-card-count">جاري التحميل...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Continue Watching Row (Per-Account Isolated Resume Points) -->
+      <div id="continue-watching-section" class="continue-watching-section" style="display: none;">
+        <div class="cw-header">⏯️ متابعة المشاهدة</div>
+        <div id="continue-watching-row" class="cw-row"></div>
+      </div>
+
+      <!-- ExoClick Dashboard Sponsored Section (External Servers Only — Hidden for nbox.ly VIP) -->
+      <div id="dash-ad-container" class="dashboard-ad-section" style="display: none;">
+        <div class="dashboard-ad-header">
+          <span class="dashboard-ad-tag">📢 إعلان برعاية شركائنا</span>
+          <span style="font-size: 13px; color: var(--text-muted);">محتوى ممول (مشتركو NBox VIP يشاهدون بدون إعلانات)</span>
+        </div>
+        <div id="dash-ad-body" class="dashboard-ad-banner-box"></div>
+      </div>
+
+      <!-- Remote Control Hints -->
+      <footer class="dashboard-footer">
+        <div>
+          <span>🎮 دليل التحكم بالريموت (Samsung &amp; LG):</span>
+          <span class="remote-hint-pill">▲ ▼ ◄ ► الأسهم للتنقل</span>
+          <span class="remote-hint-pill">0–9 أرقام القنوات</span>
+          <span class="remote-hint-pill">OK للاختيار</span>
+          <span class="remote-hint-pill">Back للرجوع</span>
+        </div>
+        <div>
+          <span style="color: #f59e0b;">● أصفر: المفضلة</span>
+          <span style="margin: 0 10px;">|</span>
+          <span style="color: #ef4444;">● أحمر: بحث</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- 2. Screen: Live TV Channel Browser -->
+    <section id="screen-livetv" class="screen">
+      <div class="view-container">
+        <aside class="categories-sidebar">
+          <div class="sidebar-header">
+            <span>📺</span> فئات القنوات
+          </div>
+          <div id="categories-list" class="categories-list"></div>
+          <div id="channel-list-ad-container" class="channel-ad-banner" style="display: none;"></div>
+        </aside>
+
+        <div class="main-content-area">
+          <div class="toolbar-header">
+            <button class="nav-item btn-back-screen" onclick="App.handleBack()">
+              <span>⬅️</span> رجوع
+            </button>
+            <div class="search-box">
+              <span>🔍</span>
+              <input id="search-input" class="nav-item" type="text" placeholder="بحث عن اسم القناة..." oninput="App.filterChannels(this.value)">
+            </div>
+            <div class="toolbar-hint" style="font-size: 15px; color: var(--text-muted);">
+              اضغط <strong style="color:#fff;">OK</strong> للمشاهدة ملء الشاشة
+            </div>
+          </div>
+
+          <!-- ExoClick Live TV Banner (External Servers Only) -->
+          <div id="livetv-ad-container" class="livetv-ad-strip" style="display: none;"></div>
+
+          <div id="channels-grid" class="channels-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Screen: Movies (VOD) -->
+    <section id="screen-movies" class="screen">
+      <div class="view-container">
+        <aside class="categories-sidebar">
+          <div class="sidebar-header">
+            <span>🎬</span> تصنيفات الأفلام
+          </div>
+          <div id="movies-categories-list" class="categories-list"></div>
+        </aside>
+
+        <div class="main-content-area">
+          <div class="toolbar-header">
+            <button class="nav-item btn-back-screen" onclick="App.handleBack()">
+              <span>⬅️</span> رجوع
+            </button>
+            <div class="search-box">
+              <span>🔍</span>
+              <input id="search-movies-input" class="nav-item" type="text" placeholder="بحث عن اسم الفيلم..." oninput="App.filterMovies(this.value)">
+            </div>
+            <div class="toolbar-hint" style="font-size: 15px; color: var(--text-muted);">
+              اختر الفيلم للتفاصيل والتشغيل
+            </div>
+          </div>
+
+          <div id="movies-grid" class="posters-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Screen: Series -->
+    <section id="screen-series" class="screen">
+      <div class="view-container">
+        <aside class="categories-sidebar">
+          <div class="sidebar-header">
+            <span>🍿</span> باقات المسلسلات
+          </div>
+          <div id="series-categories-list" class="categories-list"></div>
+        </aside>
+
+        <div class="main-content-area">
+          <div class="toolbar-header">
+            <button class="nav-item btn-back-screen" onclick="App.handleBack()">
+              <span>⬅️</span> رجوع
+            </button>
+            <div class="search-box">
+              <span>🔍</span>
+              <input id="search-series-input" class="nav-item" type="text" placeholder="بحث عن اسم المسلسل..." oninput="App.filterSeries(this.value)">
+            </div>
+            <div class="toolbar-hint" style="font-size: 15px; color: var(--text-muted);">
+              اختر المسلسل لاستعراض المواسم والحلقات
+            </div>
+          </div>
+
+          <div id="series-grid" class="posters-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.5 Screen: Client-Side Error Diagnostics & Troubleshooting -->
+    <section id="screen-diagnostics" class="screen">
+      <div class="diag-page-container">
+        <div class="toolbar-header">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button class="nav-item btn-back-screen" onclick="App.handleBack()">
+              <span>⬅️</span> رجوع
+            </button>
+            <div style="font-size:21px;font-weight:800;color:var(--cyan-neon);">🩺 مركز كشف الأخطاء وتشخيص البث على شاشة العميل</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="nav-item btn-primary" style="padding:10px 20px;font-size:15px;" onclick="DiagnosticsEngine.runFullAudit()">
+              🔍 تشغيل الفحص الشامل (قنوات + أفلام + مسلسلات)
+            </button>
+            <button class="nav-item btn-secondary" style="padding:10px 18px;font-size:15px;" onclick="DiagnosticsEngine.copyDiagnosticReport()">
+              📋 نسخ التقرير
+            </button>
+          </div>
+        </div>
+
+        <div class="diag-grid">
+          <div class="diag-panel">
+            <div class="diag-panel-title">🖥️ حالة الجهاز والحساب وآخر أخطاء التشغيل</div>
+            <div id="diag-env-list" class="diag-cards-stack"></div>
+          </div>
+
+          <div class="diag-panel">
+            <div class="diag-panel-title">📡 نتيجة الفحص المباشر للروابط والبث</div>
+            <div id="diag-probe-results" class="diag-cards-stack">
+              <div class="diag-card">
+                <div class="diag-card-title">اضغط «🔍 تشغيل الفحص الشامل» أعلاه</div>
+                <div class="diag-card-detail">سيقوم التطبيق بفحص اتصال حسابك، واختبار قناة بث مباشر، وفيلم (CloudStream/VOD)، وحلقة مسلسل مباشرة من جهازك، وتوضيح سبب أي مشكلة وطريقة حلها فوراً.</div>
+              </div>
+            </div>
+
+            <div class="diag-panel-title" style="margin-top:16px;">🔗 فحص وتشغيل أي رابط بث أو فيديو مخصص</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input id="diag-custom-url" class="nav-item form-input" style="flex:1;min-width:220px;padding:10px 14px;font-size:15px;" type="text" placeholder="الصق رابط .m3u8 أو .ts أو .mp4 هنا..." dir="ltr">
+              <button class="nav-item btn-secondary" style="padding:10px 16px;font-size:14px;" onclick="DiagnosticsEngine.inspectCustomUrl()">🔍 فحص</button>
+              <button class="nav-item btn-primary" style="padding:10px 16px;font-size:14px;" onclick="DiagnosticsEngine.playCustomUrl()">▶️ تشغيل</button>
+            </div>
+            <div id="diag-custom-result" class="diag-cards-stack" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Cinema Video Player (Fullscreen) -->
+    <div id="player-screen" class="player-screen">
+      <video id="main-video" playsinline webkit-playsinline></video>
+
+      <div id="player-loading" class="player-loading-spinner" style="display: none;">
+        <div class="spinner-ring"></div>
+        <div id="player-loading-text" style="color: var(--cyan-neon); font-size: 20px; font-weight: 600;">جاري تحميل البث...</div>
+      </div>
+
+      <!-- In-Player Smart Error Card with Direct Diagnostics Link -->
+      <div id="player-error-overlay" class="player-error-overlay" style="display: none;">
+        <div class="player-error-box">
+          <div id="player-err-title" class="player-err-title">⚠️ تعذر تشغيل البث</div>
+          <div id="player-err-cause" class="player-err-cause"></div>
+          <div id="player-err-action" class="player-err-action"></div>
+          <div class="player-err-buttons">
+            <button id="btn-player-open-diag" class="nav-item btn-primary" style="padding:12px 22px;font-size:15px;" onclick="PlayerApp.openDiagnosticsFromError()">
+              🩺 فتح صفحة كشف الأخطاء والحل
+            </button>
+            <button class="nav-item btn-secondary" style="padding:12px 20px;font-size:15px;" onclick="PlayerApp.retryCurrentMedia()">
+              🔄 إعادة المحاولة
+            </button>
+            <button class="nav-item btn-secondary" style="padding:12px 20px;font-size:15px;" onclick="PlayerApp.toggleStreamFormat()">
+              📡 تبديل الصيغة (HLS/TS)
+            </button>
+            <button class="nav-item btn-danger" style="padding:12px 20px;font-size:15px;" onclick="PlayerApp.stopAndClose()">
+              ❌ إغلاق
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="player-osd" class="player-osd">
+        <div id="osd-seekbar-container" class="osd-seekbar-container" style="display: none;">
+          <span id="osd-current-time" class="time-label">00:00</span>
+          <div class="seekbar-track">
+            <div id="osd-progress-bar" class="seekbar-fill"></div>
+          </div>
+          <span id="osd-duration-time" class="time-label">00:00</span>
+        </div>
+
+        <div class="osd-top-info">
+          <button class="nav-item btn-back-screen" onclick="PlayerApp.stopAndClose()" style="margin-left: 15px;">
+            <span>⬅️</span> إغلاق المشغل
+          </button>
+          <div class="osd-channel-meta">
+            <img id="osd-logo" class="osd-channel-logo" src="icon.png" alt="Logo">
+            <div>
+              <div id="osd-title" class="osd-channel-title">اسم القناة</div>
+              <div id="osd-category" class="osd-channel-cat">باقة القنوات</div>
+            </div>
+          </div>
+          <div id="osd-quality-badge" class="osd-badge">HD</div>
+        </div>
+
+        <div class="osd-controls-row">
+          <div class="osd-buttons-group">
+            <button id="osd-btn-playpause" class="nav-item osd-btn" onclick="PlayerApp.togglePlayPause()">
+              <span id="osd-play-icon">⏸️</span> <span id="osd-play-text">إيقاف مؤقت</span>
+            </button>
+            <button class="nav-item osd-btn" onclick="PlayerApp.seekRelative(-10)">
+              <span>⏪</span> -10s
+            </button>
+            <button class="nav-item osd-btn" onclick="PlayerApp.seekRelative(10)">
+              <span>⏩</span> +10s
+            </button>
+            <button id="osd-btn-drawer" class="nav-item osd-btn" onclick="PlayerApp.toggleChannelDrawer()">
+              <span>📋</span> القنوات
+            </button>
+            <button id="osd-btn-next-ep" class="nav-item osd-btn" style="display: none;" onclick="PlayerApp.playNextEpisode()">
+              <span>⏭️</span> الحلقة التالية
+            </button>
+            <button id="osd-btn-quality" class="nav-item osd-btn" style="display: none;" onclick="PlayerApp.cycleQuality()">
+              <span>🎚️</span> <span id="osd-quality-text">تلقائي</span>
+            </button>
+            <button id="osd-btn-subtitles" class="nav-item osd-btn" onclick="PlayerApp.cycleSubtitles()">
+              <span>💬</span> الترجمة
+            </button>
+            <button id="osd-btn-audio" class="nav-item osd-btn" onclick="PlayerApp.cycleAudioTracks()">
+              <span>🔊</span> الصوت
+            </button>
+            <button id="osd-btn-buffer" class="nav-item osd-btn" onclick="PlayerApp.toggleBufferProfile()">
+              <span>🛡️</span> <span id="osd-buffer-text">مستقر (ليبيا)</span>
+            </button>
+            <button id="osd-btn-format" class="nav-item osd-btn" onclick="PlayerApp.toggleStreamFormat()">
+              <span>📡</span> <span id="osd-format-text">HLS (M3U8)</span>
+            </button>
+            <button class="nav-item osd-btn" onclick="PlayerApp.toggleAspectRatio()">
+              <span>📐</span> الأبعاد
+            </button>
+            <button class="nav-item osd-btn" onclick="PlayerApp.openDiagnosticsFromError()">
+              <span>🩺</span> فحص البث
+            </button>
+          </div>
+
+          <button class="nav-item osd-btn" style="background: rgba(220, 38, 38, 0.35);" onclick="PlayerApp.stopAndClose()">
+            <span>❌</span> إغلاق
+          </button>
+        </div>
+      </div>
+
+      <div id="player-drawer" class="player-channel-drawer">
+        <div style="font-size: 20px; font-weight: 700; color: var(--cyan-neon); margin-bottom: 15px;">
+          القنوات المجاورة
+        </div>
+        <div id="drawer-channels-list" class="categories-list"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Movie Details -->
+    <div id="modal-movie" class="modal-overlay">
+      <div class="modal-box" style="width: 850px;">
+        <div class="modal-header">
+          <div id="modal-movie-title" class="modal-title">تفاصيل الفيلم</div>
+          <button class="nav-item btn-secondary" style="padding: 6px 14px;" onclick="App.closeModal('modal-movie')">✕</button>
+        </div>
+        <div class="movie-modal-body">
+          <img id="modal-movie-poster" class="movie-modal-poster" src="icon.png" alt="Poster">
+          <div style="display: flex; flex-direction: column; gap: 12px; flex: 1;">
+            <div style="display: flex; gap: 15px; font-size: 15px; flex-wrap: wrap;">
+              <span id="modal-movie-rating" style="color: var(--gold-accent); font-weight: 700;">★ 8.5</span>
+              <span id="modal-movie-year" style="color: var(--text-muted);">2026</span>
+              <span id="modal-movie-duration" style="color: var(--cyan-neon);">FHD</span>
+              <span id="modal-movie-genre" style="color: var(--text-muted);"></span>
+            </div>
+            <p id="modal-movie-plot" style="font-size: 16px; line-height: 1.6; color: var(--text-muted); max-height: 180px; overflow-y: auto;">
+              قصة الفيلم...
+            </p>
+            <div style="margin-top: auto; display: flex; gap: 15px; flex-wrap: wrap;">
+              <button id="btn-play-movie" class="nav-item btn-primary" style="display: flex; align-items: center; gap: 10px;">
+                <span>▶️</span> مشاهدة الفيلم الآن
+              </button>
+              <button id="btn-restart-movie" class="nav-item btn-secondary" style="display: none; align-items: center; gap: 8px;">
+                <span>⏮️</span> من البداية
+              </button>
+              <button class="nav-item btn-secondary" onclick="App.closeModal('modal-movie')">إغلاق</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Series Seasons & Episodes -->
+    <div id="modal-series" class="modal-overlay">
+      <div class="modal-box" style="width: 900px;">
+        <div class="modal-header">
+          <div id="modal-series-title" class="modal-title">تفاصيل المسلسل</div>
+          <button class="nav-item btn-secondary" style="padding: 6px 14px;" onclick="App.closeModal('modal-series')">✕</button>
+        </div>
+        <div id="series-season-tabs" class="season-tabs"></div>
+        <div id="series-episodes-list" class="episodes-list"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Mandatory Legal Disclaimer -->
+    <div id="modal-disclaimer" class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title">⚖️ تنويه وإخلاء مسؤولية قانونية</div>
+        </div>
+        <div class="disclaimer-text">
+          <p><span class="disclaimer-highlight">تطبيق NBox IPTV Pro هو مشغل وسائط عام وبرمجية مستقلة.</span></p>
+          <br>
+          <p>• لا يوفر التطبيق، ولا يدمج، ولا يروّج لأي قنوات أو قوائم تشغيل أو وسائط مرئية محمية بحقوق الملكية الفكرية.</p>
+          <p>• المستخدم هو المسؤول الوحيد والكامل عن توفير مصادر البث الخاصة به وبيانات اعتماده عبر Xtream Codes API أو M3U.</p>
+          <p>• لا يتحمل مطورو التطبيق أي مسؤولية تجاه أي محتوى يقرر المستخدم تشغيله عبر جهازه.</p>
+          <br>
+          <p style="font-size: 13px; color: var(--text-dim); direction: ltr; text-align: left;">
+            DISCLAIMER: This application is strictly a media player. It does not host, provide, or include any streams or content. Users must supply their own credentials or playlists.
+          </p>
+        </div>
+        <div class="modal-actions">
+          <button class="nav-item btn-primary" onclick="App.acceptDisclaimer()">
+            أوافق وأفهم الشروط (I Understand &amp; Agree)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Xtream Codes & M3U Login -->
+    <div id="modal-login" class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title">🔐 تسجيل الدخول ومزامنة البث</div>
+          <button class="nav-item btn-secondary" style="padding: 6px 14px;" onclick="App.closeModal('modal-login')">✕</button>
+        </div>
+
+        <div class="login-tabs">
+          <button id="tab-xtream" class="nav-item login-tab active" type="button" onclick="App.switchLoginTab('xtream')">
+            ⚡ Xtream Codes API
+          </button>
+          <button id="tab-m3u" class="nav-item login-tab" type="button" onclick="App.switchLoginTab('m3u')">
+            📄 رابط M3U / M3U8 مباشر
+          </button>
+        </div>
+
+        <div id="login-error-box" class="login-error-box" style="display: none;"></div>
+
+        <div id="login-fields-xtream" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="form-group">
+            <label>رابط السيرفر (Server URL):</label>
+            <input id="input-server" class="nav-item form-input" type="text" placeholder="https://iptv.nbox.ly" value="https://iptv.nbox.ly" dir="ltr">
+          </div>
+          <div class="form-group">
+            <label>اسم المستخدم (Username):</label>
+            <input id="input-user" class="nav-item form-input" type="text" placeholder="أدخل اسم المستخدم" dir="ltr">
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور (Password):</label>
+            <input id="input-pass" class="nav-item form-input" type="password" placeholder="أدخل كلمة المرور" dir="ltr">
+          </div>
+        </div>
+
+        <div id="login-fields-m3u" style="display: none; flex-direction: column; gap: 14px;">
+          <div class="form-group">
+            <label>رابط قائمة القنوات (M3U / M3U8 URL):</label>
+            <input id="input-m3u" class="nav-item form-input" type="text" placeholder="https://example.com/playlist.m3u8" dir="ltr">
+          </div>
+        </div>
+
+        <label class="nav-item remember-row" tabindex="0">
+          <input id="input-remember" type="checkbox" checked>
+          <span>💾 حفظ بيانات الدخول تلقائياً على هذا الجهاز (دخول مباشر في المرات القادمة)</span>
+        </label>
+
+        <details class="advanced-proxy-details">
+          <summary>⚙️ إعدادات متقدمة (رابط Proxy اختياري للسيرفرات الخارجية بدون HTTPS)</summary>
+          <div class="form-group" style="margin-top: 10px;">
+            <input id="input-proxy" class="nav-item form-input" type="text" placeholder="اختياري — اتركه فارغاً لاستخدام جسر Netlify التلقائي" dir="ltr">
+          </div>
+        </details>
+
+        <div class="modal-actions" style="justify-content: space-between; flex-wrap: wrap;">
+          <button id="btn-modal-logout" class="nav-item btn-danger" style="display: none;" onclick="App.openLogoutConfirm()">
+            🔓 تسجيل الخروج
+          </button>
+          <div style="display: flex; gap: 12px; margin-right: auto;">
+            <button class="nav-item btn-secondary" onclick="App.closeModal('modal-login')">إلغاء</button>
+            <button id="btn-login-submit" class="nav-item btn-primary" onclick="App.doLogin(true)">
+              تسجيل الدخول ومزامنة القنوات
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Smart TV Install & Android APK Guide -->
+    <div id="modal-install-guide" class="modal-overlay">
+      <div class="modal-box" style="width: 680px;">
+        <div class="modal-header">
+          <div class="modal-title">📲 تثبيت NBox IPTV Pro على شاشتك</div>
+          <button class="nav-item btn-secondary" style="padding: 6px 14px;" onclick="App.closeModal('modal-install-guide')">✕</button>
+        </div>
+        <div id="pwa-guide-body" class="disclaimer-text" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div class="apk-download-strip">
+          <span>🤖 لديك جهاز Android TV أو هاتف أندرويد؟</span>
+          <a class="nav-item btn-pwa-install" href="https://iptv.nbox.ly/iptv.apk" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+            ⬇️ تحميل تطبيق الأندرويد (APK)
+          </a>
+        </div>
+        <div class="modal-actions">
+          <button class="nav-item btn-secondary" onclick="PWAManager.toggleFullscreen(); App.closeModal('modal-install-guide');">
+            ⛶ تفعيل ملء الشاشة الآن
+          </button>
+          <button class="nav-item btn-primary" onclick="App.closeModal('modal-install-guide')">حسناً</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Modal: Account Logout Confirmation -->
+    <div id="modal-logout" class="modal-overlay">
+      <div class="modal-box" style="width: 540px; text-align: center;">
+        <div style="font-size: 52px;">🔓</div>
+        <div style="font-size: 24px; font-weight: 700; color: #fff; margin-top: 8px;">
+          تسجيل الخروج من الحساب؟
+        </div>
+        <p style="color: var(--text-muted); margin-top: 8px; line-height: 1.6;">
+          سيتم إيقاف البث ومسح جلسة الحساب الحالية بالكامل من الشاشة دون التأثير على أي حساب آخر، ويمكنك الدخول بحساب جديد فوراً.
+        </p>
+        <div class="modal-actions" style="justify-content: center; margin-top: 22px;">
+          <button class="nav-item btn-secondary" onclick="App.closeModal('modal-logout')">إلغاء</button>
+          <button class="nav-item btn-danger" onclick="App.confirmLogout()">نعم، تسجيل الخروج</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Exit Confirmation -->
+    <div id="modal-exit" class="modal-overlay">
+      <div class="modal-box" style="width: 520px; text-align: center;">
+        <div style="font-size: 54px;">🚪</div>
+        <div style="font-size: 24px; font-weight: 700; color: #fff; margin-top: 10px;">
+          هل تريد الخروج من التطبيق؟
+        </div>
+        <p style="color: var(--text-muted); margin-top: 8px;">
+          سيتم إيقاف البث وحفظ إعداداتك وتحرير الذاكرة بالكامل.
+        </p>
+        <div class="modal-actions" style="justify-content: center; margin-top: 25px;">
+          <button class="nav-item btn-secondary" onclick="App.closeModal('modal-exit')">البقاء في التطبيق</button>
+          <button class="nav-item btn-danger" onclick="App.exitApplication()">نعم، خروج وتحرير الذاكرة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="app-toast" class="app-toast" style="display: none;">إشعار</div>
+
+  </div>
+
+  <!-- Local Multi-Codec Demuxing Libraries (Cached via Service Worker) -->
+  <script src="lib/hls.min.js"></script>
+  <script src="lib/mpegts.min.js"></script>
+  <!-- Application Core, PWA Manager & Conditional Ad Engine -->
+  <script src="js/pwa_manager.js"></script>
+  <script src="js/ad_engine.js"></script>
+  <script src="js/spatial_nav.js"></script>
+  <script src="js/xtream_api.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/diagnostics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
