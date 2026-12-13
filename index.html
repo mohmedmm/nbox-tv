@@ -4,6 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
+  <script>
+    (function () {
+      if (location.hostname !== 'tv.nbox.ly') return;
+      var q = location.search || '';
+      if (q.indexOf('http_try=1') !== -1) {
+        if (history && history.replaceState) {
+          var clean = q.replace(/([?&])http_try=1(&?)/, function (_, p, s) { return s ? p : ''; });
+          history.replaceState(null, '', location.pathname + (clean === '?' ? '' : clean) + location.hash);
+        }
+        return;
+      }
+      if (location.protocol === 'https:') {
+        var sep = q ? (q + '&') : '?';
+        location.replace('http://' + location.host + location.pathname + sep + 'http_try=1' + location.hash);
+      }
+    })();
+  </script>
   <meta name="theme-color" content="#0b0f19">
   <meta name="description" content="NBox IPTV Pro — مشغل بث مباشر وأفلام ومسلسلات فائق السرعة لشاشات Samsung وLG وجميع الأجهزة.">
   <meta name="apple-mobile-web-app-capable" content="yes">
